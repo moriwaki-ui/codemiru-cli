@@ -3,8 +3,8 @@
 既存の Python コードベースを解析し、**保守の優先順位を人間が判断するための材料**を
 Markdown / JSON / Mermaid で出力するローカル CLI ツールです。
 
-> **v0.1 開発中** — 現在は C03（設定ローダ）まで完了しています。
-> 利用できるのは `version` / `init-config` / `--help` のみで、解析機能は未実装です。
+> **v0.1 開発中** — 現在は C04（ファイル探索）まで完了しています。
+> CLI から使えるのは `version` / `init-config` / `--help` のみで、解析機能は未実装です。
 
 ## これは何をするツールか
 
@@ -106,6 +106,32 @@ uv run codemiru init-config -o codemiru.yml
 
 重みは全てを `0` にすることはできません（順位付けが無意味になるため）。
 
+### 解析対象の決まり方
+
+`target.include` に一致し、`target.exclude` に一致しないファイルが解析対象です。
+
+- **ドット始まりのディレクトリ（`.git`, `.venv`, `.tox` など）は走査しません。**
+  Python の `glob` がワイルドカードで隠しファイルに一致しない仕様に基づく既定動作です。
+- **ディレクトリ全体を除外するには `build/**` のように `/**` を付けてください。**
+  `build` とだけ書いた場合、配下のファイルは除外されません。
+- 除外されたファイルは記録され、レポートで「何を見なかったか」を示せます。
+- 解析ルートの外を指すシンボリックリンク・ジャンクションは対象から外し、
+  その事実を別途記録します。
+
+## 既知の限界
+
+本ツールは静的解析のみを行うため、以下は原理的に判定できません。
+レポートでは該当箇所に「推定」「要確認」を明示します。
+
+| 項目 | 内容 |
+| --- | --- |
+| 動的な参照 | `importlib`、`getattr`、文字列からの参照は追跡できません |
+| テスト対応 | import と命名からの**推定**であり、実行カバレッジではありません |
+| 変更頻度 | git 履歴の範囲に依存します。squash マージが多いと実態より低く出ます |
+| 隠しディレクトリ | `.config/` のような名前でパッケージを置いている場合は解析されません |
+| リンクの循環 | ディレクトリのシンボリックリンクが循環していると探索が終わりません（Python 3.12 の `glob` はリンクを辿ります） |
+| 非 Python | v0.1 では JavaScript / HTML / CSS / SQL の構造解析は行いません |
+
 ## 開発コマンド
 
 依存関係の同期:
@@ -155,27 +181,33 @@ uv run pytest --cov=codemiru --cov-report=term-missing
 
 ```
 codemiru-cli/
-├── pyproject.toml          プロジェクト設定・依存・ruff/mypy/pytest 設定
-├── uv.lock                 依存のロックファイル
-├── README.md               このファイル
-├── CLAUDE.md               開発ルール
+├── pyproject.toml              プロジェクト設定・依存・ruff/mypy/pytest 設定
+├── uv.lock                     依存のロックファイル
+├── README.md                   このファイル
+├── CLAUDE.md                   開発ルール
 ├── src/
 │   └── codemiru/
-│       ├── __init__.py     バージョン定義
-│       ├── cli.py          Typer による CLI エントリポイント
-│       ├── config.py       設定 YAML の読み込み・既定値・検証
-│       ├── models.py       Pydantic データモデル（設定・解析結果）
-│       ├── collect/        対象ファイル探索・git 履歴収集
-│       ├── analyze/        AST 解析・メトリクス・依存グラフ・優先度算出
-│       ├── report/         JSON / Markdown / Mermaid 出力
-│       │   └── templates/  Jinja2 テンプレート
-│       └── util/           パス正規化・UTF-8 入出力
+│       ├── __init__.py         バージョン定義
+│       ├── cli.py              Typer による CLI エントリポイント
+│       ├── config.py           設定 YAML の読み込み・既定値・検証
+│       ├── models.py           Pydantic データモデル（設定・解析結果）
+│       ├── collect/            対象の収集
+│       │   └── discover.py     対象ファイル探索・除外
+│       ├── analyze/            AST 解析・メトリクス・依存グラフ・優先度算出
+│       ├── report/             JSON / Markdown / Mermaid 出力
+│       │   └── templates/      Jinja2 テンプレート
+│       └── util/
+│           ├── paths.py        相対パス正規化（出力の決定性）
+│           └── textio.py       UTF-8 / LF 固定の入出力
 └── tests/
-    ├── fixtures/           テスト用サンプルプロジェクト
-    ├── test_cli.py         CLI の振る舞いのテスト
-    ├── test_config.py      設定ローダのテスト
-    ├── test_models.py      データモデルのテスト
-    └── test_package.py     スモークテスト
+    ├── fixtures/               テスト用サンプルプロジェクト
+    ├── test_cli.py             CLI の振る舞いのテスト
+    ├── test_config.py          設定ローダのテスト
+    ├── test_discover.py        ファイル探索のテスト
+    ├── test_models.py          データモデルのテスト
+    ├── test_package.py         スモークテスト
+    ├── test_paths.py           パス正規化のテスト
+    └── test_textio.py          テキスト入出力のテスト
 ```
 
 ## ライセンス
