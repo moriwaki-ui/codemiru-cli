@@ -31,6 +31,8 @@ dev = [
 line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
+# 解析対象のサンプルであり、意図的に構文エラーや古い書き方を含むため検査しない。
+extend-exclude = ["tests/fixtures"]
 
 [tool.ruff.lint]
 select = [
@@ -69,7 +71,9 @@ python_version = "3.12"
 strict = true
 warn_unreachable = true
 files = ["src", "tests"]
+exclude = ["^tests/fixtures/"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q --strict-markers --strict-config"
+# フィクスチャ内のテストは「解析対象」であって実行対象ではない。
+addopts = "-q --strict-markers --strict-config --ignore=tests/fixtures"

@@ -1,5 +1,6 @@
 """変更頻度の収集（codemiru.collect.churn）のテスト。"""
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -185,7 +186,17 @@ def test_unavailable_reason_has_no_absolute_path(tmp_path: Path) -> None:
 # --- 実際の git リポジトリ -----------------------------------------------
 
 
-def git(repo: Path, *args: str) -> None:
+def git(repo: Path, *args: str, date: str | None = None) -> None:
+    """テスト用の git コマンドを実行する。
+
+    `date` を指定すると著者日時とコミット日時の両方を固定する。
+    `--since` はコミット日時で絞り込むため、両方を設定しないと期間の
+    テストが実行時刻に依存してしまう。
+    """
+    env = dict(os.environ)
+    if date is not None:
+        env["GIT_AUTHOR_DATE"] = date
+        env["GIT_COMMITTER_DATE"] = date
     subprocess.run(
         [
             "git",
@@ -201,6 +212,7 @@ def git(repo: Path, *args: str) -> None:
         ],
         check=True,
         capture_output=True,
+        env=env,
     )
 
 
@@ -213,12 +225,14 @@ def make_repo(root: Path) -> None:
     git(root, "init", "-q")
 
 
-def commit_file(repo: Path, relative: str, text: str, message: str) -> None:
+def commit_file(
+    repo: Path, relative: str, text: str, message: str, date: str | None = None
+) -> None:
     path = repo / relative
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     git(repo, "add", relative)
-    git(repo, "commit", "-q", "-m", message)
+    git(repo, "commit", "-q", "-m", message, date=date)
 
 
 def test_real_repository_counts_commits(tmp_path: Path) -> None:
@@ -265,17 +279,34 @@ def test_real_repository_with_subdirectory_root(tmp_path: Path) -> None:
     assert list(result.by_relative) == ["app.py"]
 
 
-def test_real_repository_since_days_is_a_timestamp_not_a_day_boundary(tmp_path: Path) -> None:
-    """`--since=N.days.ago` は「N×24 時間前の時刻」であり、日境界ではない。
+def test_real_repository_excludes_commits_older_than_the_window(tmp_path: Path) -> None:
+    """期間より古いコミットは集計しない。
 
-    そのため since_days=0 でも直前のコミットは集計対象に残る（実測で確定）。
+    NOTE: コミット日時を固定して検証する。`--since=N.days.ago` は
+    「N×24 時間前の時刻」であり日境界ではないため、日時を固定しないと
+    テストが実行時刻に依存してしまう。
     """
     make_repo(tmp_path)
-    commit_file(tmp_path, "app.py", "x = 1\n", "初回")
+    commit_file(tmp_path, "old.py", "x = 1\n", "古い", date="2020-01-01T00:00:00+09:00")
+    commit_file(tmp_path, "new.py", "y = 1\n", "新しい")
 
-    result = collect_churn(tmp_path, since_days=0)
+    result = collect_churn(tmp_path, since_days=180)
     assert result.available is True
-    assert result.by_relative["app.py"].commits == 1
+    assert "new.py" in result.by_relative
+    assert "old.py" not in result.by_relative
+
+
+def test_real_repository_includes_old_commits_with_a_wide_window(tmp_path: Path) -> None:
+    """期間を十分に広げれば古いコミットも集計される。
+
+    NOTE: 極端に大きな値（Unix 紀元より前を指す日数）は git が解釈できず、
+    黙って空の結果になる。現実的な範囲の値を使うこと。
+    """
+    make_repo(tmp_path)
+    commit_file(tmp_path, "old.py", "x = 1\n", "古い", date="2020-01-01T00:00:00+09:00")
+
+    result = collect_churn(tmp_path, since_days=3000)
+    assert result.by_relative["old.py"].commits == 1
 
 
 def test_repository_without_commits_returns_unavailable(tmp_path: Path) -> None:

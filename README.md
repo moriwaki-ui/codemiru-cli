@@ -3,7 +3,8 @@
 既存の Python コードベースを解析し、**保守の優先順位を人間が判断するための材料**を
 Markdown / JSON / Mermaid で出力するローカル CLI ツールです。
 
-> **v0.1 開発中** — 現在は C10（優先度算出）まで完了しています。
+> **v0.1 開発中** — 現在は C11（JSON 出力）まで完了しています。
+> 解析結果を `analysis.json` として生成できますが、CLI からの実行はまだできません。
 > CLI から使えるのは `version` / `init-config` / `--help` のみで、解析機能は未実装です。
 
 ## これは何をするツールか
@@ -76,6 +77,37 @@ uv run codemiru init-config
 ```bash
 uv run codemiru init-config -o codemiru.yml
 ```
+
+## 出力ファイル
+
+### analysis.json
+
+**解析結果の唯一の正**です。Markdown と Mermaid のレポートはこのファイルから
+再生成できるため、レポート形式を変えても解析をやり直す必要がありません。
+
+| キー | 内容 |
+| --- | --- |
+| `schema_version` | スキーマのバージョン（現在は `0.1`） |
+| `generated_at` | 生成時刻 |
+| `tool` | 生成したツールとバージョン |
+| `target` | 対象の要約（ファイル数、行数、除外数、解析失敗数） |
+| `settings` | 結果を再現するために必要な設定 |
+| `limitations` | この結果を読むときの限界（実際に起きた事象のみ追加） |
+| `files` | ファイルごとの測定結果と優先度の内訳 |
+| `cycles` | 循環依存（メンバ、対応ファイル、代表経路） |
+| `backlog` | 保守改善バックログ（C14 で実装予定） |
+
+### 出力の決定性
+
+同じ入力からは**同じバイト列**になります。そのために次の対策をしています。
+
+- 生成時刻は引数で受け取る（内部で現在時刻を読まない）
+- `target.root` には**絶対パスを入れない**（環境ごとの差分を避けるため）
+- パスはすべて解析ルートからの相対パス・POSIX 区切り
+- 並び順を固定（ファイルは相対パス昇順、定義は複雑度降順）
+- 小数は 4 桁に丸める。**寄与を丸めてからスコアを合計し直す**ため、
+  丸めたあとでも「寄与の合計＝スコア」は厳密に成り立ちます
+- UTF-8（BOM 無し）・LF・日本語はエスケープしない
 
 ## 設定ファイル
 
@@ -312,6 +344,7 @@ SCC とは「その中のどのモジュールからどのモジュールへも�
 | ファイルが 1 つの場合 | 比較対象が無いため、すべての順位が 0 になりスコアは 0 です |
 | 重みによる変動 | 重みは `codemiru.yml` で変更でき、変えれば順位も変わります。唯一の正解はありません |
 | 観点の除外と再正規化 | 変更頻度が取得できない場合、残りの重みで再正規化するためスコアの絶対値が変わります。設定の違う実行結果どうしは比較できません |
+| 集計期間の上限 | `since_days` が Unix 紀元（1970-01-01）より前を指すと、git が期間を解釈できず結果が空になります。現実的な値では問題ありません |
 | 出力の決定性 | 変更頻度は git 履歴と実行日時に依存するため、出力は日々変わります。完全に決定的な出力が必要な場合は `git.enabled: false` にしてください |
 | 隠しディレクトリ | `.config/` のような名前でパッケージを置いている場合は解析されません |
 | 循環経路の表示 | 表示する経路は代表例の 1 つです。同じ強連結成分には別の経路も存在しえます |
@@ -363,6 +396,13 @@ uv run pytest
 uv run pytest --cov=codemiru --cov-report=term-missing
 ```
 
+ゴールデンファイルの更新（出力仕様を変えたとき。**差分を目視で確認してから**
+コミットしてください）:
+
+```bash
+UPDATE_GOLDEN=1 uv run pytest tests/test_json_report.py
+```
+
 ## ディレクトリ構成
 
 ```
@@ -386,14 +426,18 @@ codemiru-cli/
 │       │   ├── imports.py      import 解決（内部 / 外部 / 未解決）
 │       │   ├── graph.py        依存グラフ・循環検出（Tarjan 自前実装）
 │       │   ├── tests.py        テスト対応の推定
-│       │   └── priority.py     優先度の算出と寄与の分解
+│       │   ├── priority.py     優先度の算出と寄与の分解
+│       │   └── pipeline.py     各解析器をつなぐパイプライン
 │       ├── report/             JSON / Markdown / Mermaid 出力
+│       │   ├── json_report.py  analysis.json の生成
 │       │   └── templates/      Jinja2 テンプレート
 │       └── util/
 │           ├── paths.py        相対パス正規化（出力の決定性）
 │           └── textio.py       UTF-8 / LF 固定の入出力
 └── tests/
-    ├── fixtures/               テスト用サンプルプロジェクト
+    ├── fixtures/
+    │   ├── sample_project/     テスト用サンプル（循環・構文エラーを含む）
+    │   └── analysis_golden.json  出力を固定するゴールデン
     ├── test_cli.py             CLI の振る舞いのテスト
     ├── test_churn.py           変更頻度収集のテスト
     ├── test_config.py          設定ローダのテスト
@@ -402,6 +446,7 @@ codemiru-cli/
     ├── test_imports.py         import 解決のテスト
     ├── test_metrics.py         メトリクス算出のテスト
     ├── test_models.py          データモデルのテスト
+    ├── test_json_report.py     analysis.json 生成のテスト
     ├── test_parse.py           AST 解析のテスト
     ├── test_package.py         スモークテスト
     ├── test_paths.py           パス正規化のテスト

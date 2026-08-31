@@ -1,0 +1,1248 @@
+{
+  "schema_version": "0.1",
+  "generated_at": "2026-01-01T00:00:00+09:00",
+  "tool": {
+    "name": "codemiru",
+    "version": "0.1.0"
+  },
+  "target": {
+    "root": "sample_project",
+    "python_files": 9,
+    "total_loc": 114,
+    "excluded_files": 0,
+    "test_files": 1,
+    "parse_errors": 1
+  },
+  "settings": {
+    "include": [
+      "**/*.py"
+    ],
+    "exclude": [
+      ".venv/**",
+      "**/migrations/**",
+      "**/node_modules/**",
+      "build/**"
+    ],
+    "test_patterns": [
+      "tests/**/*.py",
+      "**/test_*.py",
+      "**/*_test.py"
+    ],
+    "git_enabled": false,
+    "since_days": 180,
+    "weights": {
+      "size": 1.0,
+      "complexity": 1.5,
+      "churn": 2.0,
+      "test_gap": 1.5,
+      "coupling": 1.0
+    },
+    "top_n": 30
+  },
+  "limitations": [
+    "テスト対応は import と命名からの推定であり、実行カバレッジではありません。",
+    "動的な参照（importlib、getattr、文字列からの参照）は追跡できません。",
+    "優先度は対象コードベース内での相対順位です。別のコードベースとは比較できません。",
+    "変更頻度を取得できませんでした（設定で git 履歴の収集が無効になっています。）。",
+    "1 件のファイルを解析できませんでした（parse_error を参照）。",
+    "動的 import が 1 箇所あります。依存グラフには反映されていません（要確認）。"
+  ],
+  "files": [
+    {
+      "path": "app/__init__.py",
+      "module": "app",
+      "is_test": false,
+      "loc": 3,
+      "code_loc": 1,
+      "comment_loc": 0,
+      "docstring_loc": 1,
+      "blank_loc": 1,
+      "definitions": 0,
+      "max_definition_lines": 0,
+      "max_complexity": 0,
+      "total_complexity": 1,
+      "module_complexity": 1,
+      "max_nesting": 0,
+      "fan_in": 0,
+      "fan_out": 0,
+      "in_cycle": false,
+      "churn": {
+        "commits": null,
+        "changed_lines": null,
+        "authors": null,
+        "confidence": "unknown"
+      },
+      "test_refs": {
+        "count": 0,
+        "confidence": "unknown"
+      },
+      "imports": {
+        "internal": 0,
+        "external": 0,
+        "unresolved": 0,
+        "dynamic_import_lines": []
+      },
+      "top_definitions": [],
+      "priority": {
+        "score": 5.5357,
+        "confidence": "mixed",
+        "contributions": {
+          "size": 0.0,
+          "complexity": 1.25,
+          "churn": 0.0,
+          "test_gap": 4.2857,
+          "coupling": 0.0
+        },
+        "aspects": [
+          {
+            "aspect": "size",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.0,
+            "contribution": 0.0,
+            "indicators": {
+              "loc": 3.0,
+              "max_definition_lines": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "complexity",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.0417,
+            "contribution": 1.25,
+            "indicators": {
+              "max_complexity": 0.0,
+              "total_complexity": 1.0,
+              "max_nesting": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "churn",
+            "weight": 2.0,
+            "available": false,
+            "rank": null,
+            "contribution": 0.0,
+            "indicators": {
+              "churn_commits": null,
+              "churn_changed_lines": null,
+              "churn_authors": null
+            },
+            "note": "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+          },
+          {
+            "aspect": "test_gap",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.1429,
+            "contribution": 4.2857,
+            "indicators": {
+              "test_gap": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "coupling",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.0,
+            "contribution": 0.0,
+            "indicators": {
+              "fan_in": 0.0,
+              "fan_out": 0.0,
+              "in_cycle": 0.0
+            },
+            "note": ""
+          }
+        ],
+        "needs_verification": [
+          "テスト参照数は import と命名からの推定です。実行カバレッジではありません。",
+          "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+        ]
+      },
+      "parse_error": null
+    },
+    {
+      "path": "app/broken.py",
+      "module": "app.broken",
+      "is_test": false,
+      "loc": 5,
+      "code_loc": 3,
+      "comment_loc": 0,
+      "docstring_loc": 0,
+      "blank_loc": 2,
+      "definitions": 0,
+      "max_definition_lines": 0,
+      "max_complexity": 0,
+      "total_complexity": 0,
+      "module_complexity": 0,
+      "max_nesting": 0,
+      "fan_in": 0,
+      "fan_out": 0,
+      "in_cycle": false,
+      "churn": {
+        "commits": null,
+        "changed_lines": null,
+        "authors": null,
+        "confidence": "unknown"
+      },
+      "test_refs": {
+        "count": 0,
+        "confidence": "unknown"
+      },
+      "imports": {
+        "internal": 0,
+        "external": 0,
+        "unresolved": 0,
+        "dynamic_import_lines": []
+      },
+      "top_definitions": [],
+      "priority": {
+        "score": 5.5357,
+        "confidence": "mixed",
+        "contributions": {
+          "size": 1.25,
+          "complexity": 0.0,
+          "churn": 0.0,
+          "test_gap": 4.2857,
+          "coupling": 0.0
+        },
+        "aspects": [
+          {
+            "aspect": "size",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.0625,
+            "contribution": 1.25,
+            "indicators": {
+              "loc": 5.0,
+              "max_definition_lines": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "complexity",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.0,
+            "contribution": 0.0,
+            "indicators": {
+              "max_complexity": 0.0,
+              "total_complexity": 0.0,
+              "max_nesting": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "churn",
+            "weight": 2.0,
+            "available": false,
+            "rank": null,
+            "contribution": 0.0,
+            "indicators": {
+              "churn_commits": null,
+              "churn_changed_lines": null,
+              "churn_authors": null
+            },
+            "note": "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+          },
+          {
+            "aspect": "test_gap",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.1429,
+            "contribution": 4.2857,
+            "indicators": {
+              "test_gap": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "coupling",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.0,
+            "contribution": 0.0,
+            "indicators": {
+              "fan_in": 0.0,
+              "fan_out": 0.0,
+              "in_cycle": 0.0
+            },
+            "note": ""
+          }
+        ],
+        "needs_verification": [
+          "テスト参照数は import と命名からの推定です。実行カバレッジではありません。",
+          "変更頻度を取得できなかったため、この観点をスコアから除外しています。",
+          "構文エラーのため、複雑度と依存関係の指標を測定できていません。"
+        ]
+      },
+      "parse_error": "構文エラー: 4 行 12 桁: invalid syntax"
+    },
+    {
+      "path": "app/dynamic.py",
+      "module": "app.dynamic",
+      "is_test": false,
+      "loc": 8,
+      "code_loc": 3,
+      "comment_loc": 0,
+      "docstring_loc": 2,
+      "blank_loc": 3,
+      "definitions": 1,
+      "max_definition_lines": 3,
+      "max_complexity": 1,
+      "total_complexity": 2,
+      "module_complexity": 1,
+      "max_nesting": 0,
+      "fan_in": 0,
+      "fan_out": 0,
+      "in_cycle": false,
+      "churn": {
+        "commits": null,
+        "changed_lines": null,
+        "authors": null,
+        "confidence": "unknown"
+      },
+      "test_refs": {
+        "count": 0,
+        "confidence": "unknown"
+      },
+      "imports": {
+        "internal": 0,
+        "external": 1,
+        "unresolved": 0,
+        "dynamic_import_lines": [
+          8
+        ]
+      },
+      "top_definitions": [
+        {
+          "qualname": "load",
+          "kind": "function",
+          "lineno": 6,
+          "line_count": 3,
+          "complexity": 1,
+          "max_nesting": 0,
+          "arg_count": 1,
+          "has_docstring": true
+        }
+      ],
+      "priority": {
+        "score": 18.0357,
+        "confidence": "mixed",
+        "contributions": {
+          "size": 8.75,
+          "complexity": 5.0,
+          "churn": 0.0,
+          "test_gap": 4.2857,
+          "coupling": 0.0
+        },
+        "aspects": [
+          {
+            "aspect": "size",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.4375,
+            "contribution": 8.75,
+            "indicators": {
+              "loc": 8.0,
+              "max_definition_lines": 3.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "complexity",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.1667,
+            "contribution": 5.0,
+            "indicators": {
+              "max_complexity": 1.0,
+              "total_complexity": 2.0,
+              "max_nesting": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "churn",
+            "weight": 2.0,
+            "available": false,
+            "rank": null,
+            "contribution": 0.0,
+            "indicators": {
+              "churn_commits": null,
+              "churn_changed_lines": null,
+              "churn_authors": null
+            },
+            "note": "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+          },
+          {
+            "aspect": "test_gap",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.1429,
+            "contribution": 4.2857,
+            "indicators": {
+              "test_gap": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "coupling",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.0,
+            "contribution": 0.0,
+            "indicators": {
+              "fan_in": 0.0,
+              "fan_out": 0.0,
+              "in_cycle": 0.0
+            },
+            "note": ""
+          }
+        ],
+        "needs_verification": [
+          "テスト参照数は import と命名からの推定です。実行カバレッジではありません。",
+          "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+        ]
+      },
+      "parse_error": null
+    },
+    {
+      "path": "app/heavy.py",
+      "module": "app.heavy",
+      "is_test": false,
+      "loc": 37,
+      "code_loc": 29,
+      "comment_loc": 0,
+      "docstring_loc": 3,
+      "blank_loc": 5,
+      "definitions": 2,
+      "max_definition_lines": 26,
+      "max_complexity": 15,
+      "total_complexity": 17,
+      "module_complexity": 1,
+      "max_nesting": 5,
+      "fan_in": 0,
+      "fan_out": 0,
+      "in_cycle": false,
+      "churn": {
+        "commits": null,
+        "changed_lines": null,
+        "authors": null,
+        "confidence": "unknown"
+      },
+      "test_refs": {
+        "count": 0,
+        "confidence": "unknown"
+      },
+      "imports": {
+        "internal": 0,
+        "external": 2,
+        "unresolved": 0,
+        "dynamic_import_lines": []
+      },
+      "top_definitions": [
+        {
+          "qualname": "classify",
+          "kind": "function",
+          "lineno": 7,
+          "line_count": 26,
+          "complexity": 15,
+          "max_nesting": 5,
+          "arg_count": 5,
+          "has_docstring": true
+        },
+        {
+          "qualname": "dump",
+          "kind": "function",
+          "lineno": 35,
+          "line_count": 3,
+          "complexity": 1,
+          "max_nesting": 0,
+          "arg_count": 1,
+          "has_docstring": true
+        }
+      ],
+      "priority": {
+        "score": 54.2857,
+        "confidence": "mixed",
+        "contributions": {
+          "size": 20.0,
+          "complexity": 30.0,
+          "churn": 0.0,
+          "test_gap": 4.2857,
+          "coupling": 0.0
+        },
+        "aspects": [
+          {
+            "aspect": "size",
+            "weight": 1.0,
+            "available": true,
+            "rank": 1.0,
+            "contribution": 20.0,
+            "indicators": {
+              "loc": 37.0,
+              "max_definition_lines": 26.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "complexity",
+            "weight": 1.5,
+            "available": true,
+            "rank": 1.0,
+            "contribution": 30.0,
+            "indicators": {
+              "max_complexity": 15.0,
+              "total_complexity": 17.0,
+              "max_nesting": 5.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "churn",
+            "weight": 2.0,
+            "available": false,
+            "rank": null,
+            "contribution": 0.0,
+            "indicators": {
+              "churn_commits": null,
+              "churn_changed_lines": null,
+              "churn_authors": null
+            },
+            "note": "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+          },
+          {
+            "aspect": "test_gap",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.1429,
+            "contribution": 4.2857,
+            "indicators": {
+              "test_gap": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "coupling",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.0,
+            "contribution": 0.0,
+            "indicators": {
+              "fan_in": 0.0,
+              "fan_out": 0.0,
+              "in_cycle": 0.0
+            },
+            "note": ""
+          }
+        ],
+        "needs_verification": [
+          "テスト参照数は import と命名からの推定です。実行カバレッジではありません。",
+          "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+        ]
+      },
+      "parse_error": null
+    },
+    {
+      "path": "app/main.py",
+      "module": "app.main",
+      "is_test": false,
+      "loc": 12,
+      "code_loc": 6,
+      "comment_loc": 0,
+      "docstring_loc": 2,
+      "blank_loc": 4,
+      "definitions": 1,
+      "max_definition_lines": 5,
+      "max_complexity": 2,
+      "total_complexity": 3,
+      "module_complexity": 1,
+      "max_nesting": 1,
+      "fan_in": 2,
+      "fan_out": 1,
+      "in_cycle": true,
+      "churn": {
+        "commits": null,
+        "changed_lines": null,
+        "authors": null,
+        "confidence": "unknown"
+      },
+      "test_refs": {
+        "count": 1,
+        "confidence": "estimated"
+      },
+      "imports": {
+        "internal": 1,
+        "external": 1,
+        "unresolved": 0,
+        "dynamic_import_lines": []
+      },
+      "top_definitions": [
+        {
+          "qualname": "run",
+          "kind": "function",
+          "lineno": 8,
+          "line_count": 5,
+          "complexity": 2,
+          "max_nesting": 1,
+          "arg_count": 1,
+          "has_docstring": true
+        }
+      ],
+      "priority": {
+        "score": 47.0833,
+        "confidence": "mixed",
+        "contributions": {
+          "size": 12.5,
+          "complexity": 18.75,
+          "churn": 0.0,
+          "test_gap": 0.0,
+          "coupling": 15.8333
+        },
+        "aspects": [
+          {
+            "aspect": "size",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.625,
+            "contribution": 12.5,
+            "indicators": {
+              "loc": 12.0,
+              "max_definition_lines": 5.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "complexity",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.625,
+            "contribution": 18.75,
+            "indicators": {
+              "max_complexity": 2.0,
+              "total_complexity": 3.0,
+              "max_nesting": 1.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "churn",
+            "weight": 2.0,
+            "available": false,
+            "rank": null,
+            "contribution": 0.0,
+            "indicators": {
+              "churn_commits": null,
+              "churn_changed_lines": null,
+              "churn_authors": null
+            },
+            "note": "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+          },
+          {
+            "aspect": "test_gap",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.0,
+            "contribution": 0.0,
+            "indicators": {
+              "test_gap": -1.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "coupling",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.7917,
+            "contribution": 15.8333,
+            "indicators": {
+              "fan_in": 2.0,
+              "fan_out": 1.0,
+              "in_cycle": 1.0
+            },
+            "note": ""
+          }
+        ],
+        "needs_verification": [
+          "テスト参照数は import と命名からの推定です。実行カバレッジではありません。",
+          "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+        ]
+      },
+      "parse_error": null
+    },
+    {
+      "path": "app/models.py",
+      "module": "app.models",
+      "is_test": false,
+      "loc": 19,
+      "code_loc": 8,
+      "comment_loc": 0,
+      "docstring_loc": 4,
+      "blank_loc": 7,
+      "definitions": 4,
+      "max_definition_lines": 9,
+      "max_complexity": 1,
+      "total_complexity": 5,
+      "module_complexity": 1,
+      "max_nesting": 0,
+      "fan_in": 1,
+      "fan_out": 1,
+      "in_cycle": true,
+      "churn": {
+        "commits": null,
+        "changed_lines": null,
+        "authors": null,
+        "confidence": "unknown"
+      },
+      "test_refs": {
+        "count": 0,
+        "confidence": "unknown"
+      },
+      "imports": {
+        "internal": 1,
+        "external": 0,
+        "unresolved": 0,
+        "dynamic_import_lines": []
+      },
+      "top_definitions": [
+        {
+          "qualname": "Record",
+          "kind": "class",
+          "lineno": 6,
+          "line_count": 9,
+          "complexity": 1,
+          "max_nesting": 0,
+          "arg_count": 0,
+          "has_docstring": true
+        },
+        {
+          "qualname": "Record.__init__",
+          "kind": "method",
+          "lineno": 9,
+          "line_count": 2,
+          "complexity": 1,
+          "max_nesting": 0,
+          "arg_count": 1,
+          "has_docstring": false
+        },
+        {
+          "qualname": "Record.describe",
+          "kind": "method",
+          "lineno": 12,
+          "line_count": 3,
+          "complexity": 1,
+          "max_nesting": 0,
+          "arg_count": 0,
+          "has_docstring": true
+        },
+        {
+          "qualname": "rerun",
+          "kind": "function",
+          "lineno": 17,
+          "line_count": 3,
+          "complexity": 1,
+          "max_nesting": 0,
+          "arg_count": 1,
+          "has_docstring": true
+        }
+      ],
+      "priority": {
+        "score": 45.9524,
+        "confidence": "mixed",
+        "contributions": {
+          "size": 17.5,
+          "complexity": 10.0,
+          "churn": 0.0,
+          "test_gap": 4.2857,
+          "coupling": 14.1667
+        },
+        "aspects": [
+          {
+            "aspect": "size",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.875,
+            "contribution": 17.5,
+            "indicators": {
+              "loc": 19.0,
+              "max_definition_lines": 9.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "complexity",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.3333,
+            "contribution": 10.0,
+            "indicators": {
+              "max_complexity": 1.0,
+              "total_complexity": 5.0,
+              "max_nesting": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "churn",
+            "weight": 2.0,
+            "available": false,
+            "rank": null,
+            "contribution": 0.0,
+            "indicators": {
+              "churn_commits": null,
+              "churn_changed_lines": null,
+              "churn_authors": null
+            },
+            "note": "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+          },
+          {
+            "aspect": "test_gap",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.1429,
+            "contribution": 4.2857,
+            "indicators": {
+              "test_gap": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "coupling",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.7083,
+            "contribution": 14.1667,
+            "indicators": {
+              "fan_in": 1.0,
+              "fan_out": 1.0,
+              "in_cycle": 1.0
+            },
+            "note": ""
+          }
+        ],
+        "needs_verification": [
+          "テスト参照数は import と命名からの推定です。実行カバレッジではありません。",
+          "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+        ]
+      },
+      "parse_error": null
+    },
+    {
+      "path": "app/services.py",
+      "module": "app.services",
+      "is_test": false,
+      "loc": 17,
+      "code_loc": 9,
+      "comment_loc": 0,
+      "docstring_loc": 3,
+      "blank_loc": 5,
+      "definitions": 2,
+      "max_definition_lines": 7,
+      "max_complexity": 4,
+      "total_complexity": 6,
+      "module_complexity": 1,
+      "max_nesting": 1,
+      "fan_in": 1,
+      "fan_out": 1,
+      "in_cycle": true,
+      "churn": {
+        "commits": null,
+        "changed_lines": null,
+        "authors": null,
+        "confidence": "unknown"
+      },
+      "test_refs": {
+        "count": 0,
+        "confidence": "unknown"
+      },
+      "imports": {
+        "internal": 1,
+        "external": 0,
+        "unresolved": 0,
+        "dynamic_import_lines": []
+      },
+      "top_definitions": [
+        {
+          "qualname": "handle",
+          "kind": "function",
+          "lineno": 11,
+          "line_count": 7,
+          "complexity": 4,
+          "max_nesting": 1,
+          "arg_count": 2,
+          "has_docstring": true
+        },
+        {
+          "qualname": "default",
+          "kind": "function",
+          "lineno": 6,
+          "line_count": 3,
+          "complexity": 1,
+          "max_nesting": 0,
+          "arg_count": 0,
+          "has_docstring": true
+        }
+      ],
+      "priority": {
+        "score": 58.4524,
+        "confidence": "mixed",
+        "contributions": {
+          "size": 15.0,
+          "complexity": 25.0,
+          "churn": 0.0,
+          "test_gap": 4.2857,
+          "coupling": 14.1667
+        },
+        "aspects": [
+          {
+            "aspect": "size",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.75,
+            "contribution": 15.0,
+            "indicators": {
+              "loc": 17.0,
+              "max_definition_lines": 7.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "complexity",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.8333,
+            "contribution": 25.0,
+            "indicators": {
+              "max_complexity": 4.0,
+              "total_complexity": 6.0,
+              "max_nesting": 1.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "churn",
+            "weight": 2.0,
+            "available": false,
+            "rank": null,
+            "contribution": 0.0,
+            "indicators": {
+              "churn_commits": null,
+              "churn_changed_lines": null,
+              "churn_authors": null
+            },
+            "note": "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+          },
+          {
+            "aspect": "test_gap",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.1429,
+            "contribution": 4.2857,
+            "indicators": {
+              "test_gap": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "coupling",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.7083,
+            "contribution": 14.1667,
+            "indicators": {
+              "fan_in": 1.0,
+              "fan_out": 1.0,
+              "in_cycle": 1.0
+            },
+            "note": ""
+          }
+        ],
+        "needs_verification": [
+          "テスト参照数は import と命名からの推定です。実行カバレッジではありません。",
+          "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+        ]
+      },
+      "parse_error": null
+    },
+    {
+      "path": "app/util.py",
+      "module": "app.util",
+      "is_test": false,
+      "loc": 6,
+      "code_loc": 2,
+      "comment_loc": 0,
+      "docstring_loc": 2,
+      "blank_loc": 2,
+      "definitions": 1,
+      "max_definition_lines": 3,
+      "max_complexity": 1,
+      "total_complexity": 2,
+      "module_complexity": 1,
+      "max_nesting": 0,
+      "fan_in": 0,
+      "fan_out": 0,
+      "in_cycle": false,
+      "churn": {
+        "commits": null,
+        "changed_lines": null,
+        "authors": null,
+        "confidence": "unknown"
+      },
+      "test_refs": {
+        "count": 0,
+        "confidence": "unknown"
+      },
+      "imports": {
+        "internal": 0,
+        "external": 0,
+        "unresolved": 0,
+        "dynamic_import_lines": []
+      },
+      "top_definitions": [
+        {
+          "qualname": "slugify",
+          "kind": "function",
+          "lineno": 4,
+          "line_count": 3,
+          "complexity": 1,
+          "max_nesting": 0,
+          "arg_count": 1,
+          "has_docstring": true
+        }
+      ],
+      "priority": {
+        "score": 15.5357,
+        "confidence": "mixed",
+        "contributions": {
+          "size": 6.25,
+          "complexity": 5.0,
+          "churn": 0.0,
+          "test_gap": 4.2857,
+          "coupling": 0.0
+        },
+        "aspects": [
+          {
+            "aspect": "size",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.3125,
+            "contribution": 6.25,
+            "indicators": {
+              "loc": 6.0,
+              "max_definition_lines": 3.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "complexity",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.1667,
+            "contribution": 5.0,
+            "indicators": {
+              "max_complexity": 1.0,
+              "total_complexity": 2.0,
+              "max_nesting": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "churn",
+            "weight": 2.0,
+            "available": false,
+            "rank": null,
+            "contribution": 0.0,
+            "indicators": {
+              "churn_commits": null,
+              "churn_changed_lines": null,
+              "churn_authors": null
+            },
+            "note": "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+          },
+          {
+            "aspect": "test_gap",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.1429,
+            "contribution": 4.2857,
+            "indicators": {
+              "test_gap": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "coupling",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.0,
+            "contribution": 0.0,
+            "indicators": {
+              "fan_in": 0.0,
+              "fan_out": 0.0,
+              "in_cycle": 0.0
+            },
+            "note": ""
+          }
+        ],
+        "needs_verification": [
+          "テスト参照数は import と命名からの推定です。実行カバレッジではありません。",
+          "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+        ]
+      },
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_main.py",
+      "module": "test_main",
+      "is_test": true,
+      "loc": 7,
+      "code_loc": 3,
+      "comment_loc": 0,
+      "docstring_loc": 1,
+      "blank_loc": 3,
+      "definitions": 1,
+      "max_definition_lines": 2,
+      "max_complexity": 2,
+      "total_complexity": 3,
+      "module_complexity": 1,
+      "max_nesting": 0,
+      "fan_in": 0,
+      "fan_out": 1,
+      "in_cycle": false,
+      "churn": {
+        "commits": null,
+        "changed_lines": null,
+        "authors": null,
+        "confidence": "unknown"
+      },
+      "test_refs": {
+        "count": 0,
+        "confidence": "estimated"
+      },
+      "imports": {
+        "internal": 1,
+        "external": 0,
+        "unresolved": 0,
+        "dynamic_import_lines": []
+      },
+      "top_definitions": [
+        {
+          "qualname": "test_run_without_args",
+          "kind": "function",
+          "lineno": 6,
+          "line_count": 2,
+          "complexity": 2,
+          "max_nesting": 0,
+          "arg_count": 0,
+          "has_docstring": false
+        }
+      ],
+      "priority": {
+        "score": 30.9524,
+        "confidence": "mixed",
+        "contributions": {
+          "size": 8.9286,
+          "complexity": 16.0714,
+          "churn": 0.0,
+          "test_gap": 0.0,
+          "coupling": 5.9524
+        },
+        "aspects": [
+          {
+            "aspect": "size",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.3125,
+            "contribution": 8.9286,
+            "indicators": {
+              "loc": 7.0,
+              "max_definition_lines": 2.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "complexity",
+            "weight": 1.5,
+            "available": true,
+            "rank": 0.375,
+            "contribution": 16.0714,
+            "indicators": {
+              "max_complexity": 2.0,
+              "total_complexity": 3.0,
+              "max_nesting": 0.0
+            },
+            "note": ""
+          },
+          {
+            "aspect": "churn",
+            "weight": 2.0,
+            "available": false,
+            "rank": null,
+            "contribution": 0.0,
+            "indicators": {
+              "churn_commits": null,
+              "churn_changed_lines": null,
+              "churn_authors": null
+            },
+            "note": "変更頻度を取得できなかったため、この観点をスコアから除外しています。"
+          },
+          {
+            "aspect": "test_gap",
+            "weight": 1.5,
+            "available": false,
+            "rank": null,
+            "contribution": 0.0,
+            "indicators": {
+              "test_gap": null
+            },
+            "note": "テストファイル自身のため、テスト不足の観点をスコアから除外しています。"
+          },
+          {
+            "aspect": "coupling",
+            "weight": 1.0,
+            "available": true,
+            "rank": 0.2083,
+            "contribution": 5.9524,
+            "indicators": {
+              "fan_in": 0.0,
+              "fan_out": 1.0,
+              "in_cycle": 0.0
+            },
+            "note": ""
+          }
+        ],
+        "needs_verification": [
+          "テスト参照数は import と命名からの推定です。実行カバレッジではありません。",
+          "変更頻度を取得できなかったため、この観点をスコアから除外しています。",
+          "テストファイル自身のため、テスト不足の観点をスコアから除外しています。"
+        ]
+      },
+      "parse_error": null
+    }
+  ],
+  "cycles": [
+    {
+      "modules": [
+        "app.main",
+        "app.models",
+        "app.services"
+      ],
+      "files": [
+        "app/main.py",
+        "app/models.py",
+        "app/services.py"
+      ],
+      "path": [
+        "app.main",
+        "app.services",
+        "app.models",
+        "app.main"
+      ]
+    }
+  ],
+  "backlog": []
+}

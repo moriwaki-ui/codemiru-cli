@@ -135,6 +135,49 @@ class Config(_StrictModel):
 # ---------------------------------------------------------------------------
 
 
+class ToolInfo(_StrictModel):
+    """生成したツールの情報。"""
+
+    name: str = "codemiru"
+    version: str
+
+
+class SettingsSummary(_StrictModel):
+    """結果を再現するために必要な設定の要約。
+
+    同じ設定なら同じ結果になることを、読む側が確認できるようにするため。
+    """
+
+    include: list[str]
+    exclude: list[str]
+    test_patterns: list[str]
+    git_enabled: bool
+    since_days: int
+    weights: dict[str, float]
+    top_n: int
+
+
+class TargetSummary(_StrictModel):
+    """解析対象全体の要約。
+
+    Attributes:
+        root: 解析ルートのラベル。**絶対パスは入れません**
+            （環境ごとに差分が出て、同一入力で同一出力にならなくなるため）。
+        python_files: 解析した Python ファイル数。
+        total_loc: 物理行数の合計。
+        excluded_files: exclude により除外したファイル数。
+        test_files: テストとみなしたファイル数。
+        parse_errors: 解析に失敗したファイル数。
+    """
+
+    root: str
+    python_files: int
+    total_loc: int
+    excluded_files: int
+    test_files: int
+    parse_errors: int
+
+
 class ChurnInfo(_StrictModel):
     """git 履歴から得た変更頻度。git が使えない場合は値を None、確度を UNKNOWN にする。"""
 
@@ -154,31 +197,100 @@ class TestRefs(_StrictModel):
     confidence: Confidence = Confidence.ESTIMATED
 
 
+class DefinitionEntry(_StrictModel):
+    """関数・メソッド・クラス 1 つの測定結果。"""
+
+    qualname: str
+    kind: Literal["function", "method", "class"]
+    lineno: int
+    line_count: int
+    complexity: int
+    max_nesting: int
+    arg_count: int
+    has_docstring: bool
+
+
+class ImportSummary(_StrictModel):
+    """1 ファイルの import の内訳。
+
+    Attributes:
+        internal: 解析対象内に解決できた import の数。
+        external: 外部（標準ライブラリを含む）と判断した import の数。
+        unresolved: 解決できなかった import の数（要確認）。
+        dynamic_import_lines: 動的 import の行番号。依存グラフには反映されません。
+    """
+
+    internal: int
+    external: int
+    unresolved: int
+    dynamic_import_lines: list[int] = Field(default_factory=list)
+
+
+class AspectEntry(_StrictModel):
+    """優先度の 1 観点の寄与。"""
+
+    aspect: str
+    weight: float
+    available: bool
+    rank: float | None
+    contribution: float
+    indicators: dict[str, float | None]
+    note: str
+
+
+class PriorityEntry(_StrictModel):
+    """1 ファイルの優先度と、その内訳。
+
+    `contributions` の合計は `score` に一致します。
+    """
+
+    score: float
+    confidence: Confidence
+    contributions: dict[str, float]
+    aspects: list[AspectEntry]
+    needs_verification: list[str] = Field(default_factory=list)
+
+
 class FileEntry(_StrictModel):
     """1 つの Python ファイルについての測定結果。"""
 
     path: str
+    module: str
+    is_test: bool
     loc: int
     code_loc: int
     comment_loc: int
     docstring_loc: int
     blank_loc: int
     definitions: int
+    max_definition_lines: int
     max_complexity: int
+    total_complexity: int
+    module_complexity: int
+    max_nesting: int
     fan_in: int
     fan_out: int
     in_cycle: bool
     churn: ChurnInfo = Field(default_factory=ChurnInfo)
     test_refs: TestRefs = Field(default_factory=TestRefs)
+    imports: ImportSummary
+    top_definitions: list[DefinitionEntry] = Field(default_factory=list)
+    priority: PriorityEntry
     parse_error: str | None = None
 
 
-class TargetSummary(_StrictModel):
-    """解析対象全体の要約。"""
+class CycleEntry(_StrictModel):
+    """1 つの循環依存。
 
-    root: str
-    python_files: int
-    total_loc: int
+    Attributes:
+        modules: 循環に含まれるモジュール名（昇順）。
+        files: 対応するファイルの相対パス（昇順）。
+        path: 代表的な循環経路。先頭と末尾は同じモジュールです。
+    """
+
+    modules: list[str]
+    files: list[str]
+    path: list[str]
 
 
 class BacklogItem(_StrictModel):
@@ -200,12 +312,18 @@ class BacklogItem(_StrictModel):
 
 
 class AnalysisResult(_StrictModel):
-    """analysis.json の最上位モデル。"""
+    """analysis.json の最上位モデル。
+
+    このモデルが解析結果の唯一の正であり、Markdown と Mermaid は
+    ここから再生成できる。
+    """
 
     schema_version: Literal["0.1"] = "0.1"
     generated_at: str
+    tool: ToolInfo
     target: TargetSummary
+    settings: SettingsSummary
     limitations: list[str] = Field(default_factory=list)
     files: list[FileEntry] = Field(default_factory=list)
-    cycles: list[list[str]] = Field(default_factory=list)
+    cycles: list[CycleEntry] = Field(default_factory=list)
     backlog: list[BacklogItem] = Field(default_factory=list)
