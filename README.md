@@ -3,8 +3,8 @@
 既存の Python コードベースを解析し、**保守の優先順位を人間が判断するための材料**を
 Markdown / JSON / Mermaid で出力するローカル CLI ツールです。
 
-> **v0.1 開発中** — 現在は C01（プロジェクト初期化）まで完了しています。
-> CLI コマンドはまだ実装されていません。
+> **v0.1 開発中** — 現在は C02（CLI 骨格）まで完了しています。
+> 利用できるのは `codemiru version` と `--help` のみで、解析機能は未実装です。
 
 ## これは何をするツールか
 
@@ -42,6 +42,26 @@ Markdown / JSON / Mermaid で出力するローカル CLI ツールです。
 
 ```bash
 uv sync
+```
+
+## 使い方
+
+現時点で利用できるコマンドは次の 2 つです。
+
+バージョン表示:
+
+```bash
+uv run codemiru version
+```
+
+```
+codemiru 0.1.0
+```
+
+ヘルプ表示:
+
+```bash
+uv run codemiru --help
 ```
 
 ## 開発コマンド
@@ -100,6 +120,7 @@ codemiru-cli/
 ├── src/
 │   └── codemiru/
 │       ├── __init__.py     バージョン定義
+│       ├── cli.py          Typer による CLI エントリポイント
 │       ├── collect/        対象ファイル探索・git 履歴収集
 │       ├── analyze/        AST 解析・メトリクス・依存グラフ・優先度算出
 │       ├── report/         JSON / Markdown / Mermaid 出力
@@ -107,6 +128,7 @@ codemiru-cli/
 │       └── util/           パス正規化・UTF-8 入出力
 └── tests/
     ├── fixtures/           テスト用サンプルプロジェクト
+    ├── test_cli.py         CLI の振る舞いのテスト
     └── test_package.py     スモークテスト
 ```
 

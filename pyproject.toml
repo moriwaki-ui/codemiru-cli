@@ -11,7 +11,8 @@ dependencies = [
     "typer>=0.27.2",
 ]
 
-# NOTE: CLI エントリポイント (`[project.scripts]`) は C02 で追加する。
+[project.scripts]
+codemiru = "codemiru.cli:app"
 
 [build-system]
 requires = ["uv_build>=0.12.7,<0.13.0"]
