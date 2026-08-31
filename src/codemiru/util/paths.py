@@ -77,3 +77,30 @@ def sorted_relative_paths(paths: Iterable[str]) -> list[str]:
         並べ替え済みのリスト。
     """
     return sorted(paths)
+
+
+def strip_absolute_path(message: str, *, path: Path, replacement: str) -> str:
+    r"""メッセージに含まれる絶対パスを別の文字列に置き換えます。
+
+    レポートや JSON に出力する文字列から、環境依存の絶対パスを取り除くために使います。
+    絶対パスが残ると実行環境ごとに差分が出て、ゴールデンテストが成立しません。
+
+    標準ライブラリは `repr()` 形式（Windows では `\` が二重）でパスを埋め込む
+    ことがあるため、複数の表記を長いものから順に置換します。
+
+    Args:
+        message: 対象の文字列。
+        path: 取り除きたい絶対パス。
+        replacement: 置き換え後の文字列（相対パスなど）。
+
+    Returns:
+        絶対パスを取り除いた文字列。
+    """
+    forms: set[str] = set()
+    for candidate in {str(path), str(resolve_path(path))}:
+        forms.add(candidate)
+        forms.add(repr(candidate))
+        forms.add(candidate.replace("\\", "\\\\"))
+    for form in sorted(forms, key=len, reverse=True):
+        message = message.replace(form, replacement)
+    return message

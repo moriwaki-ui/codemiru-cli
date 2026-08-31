@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from codemiru.collect.discover import DiscoveredFile
+from codemiru.util.paths import strip_absolute_path
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,10 +62,10 @@ def parse_file(path: Path, relative: str) -> ParsedModule:
     except (SyntaxError, UnicodeDecodeError, LookupError) as exc:
         # SyntaxError: coding 宣言が不正。LookupError: 未知のエンコーディング名。
         # tokenize はメッセージにファイルの絶対パスを埋め込むため、必ず除去する。
-        reason = _strip_absolute_path(str(exc), path=path, relative=relative)
+        reason = strip_absolute_path(str(exc), path=path, replacement=relative)
         return _failed(path, relative, f"エンコーディングを判定できません: {reason}")
     except OSError as exc:
-        reason = _strip_absolute_path(str(exc.strerror or exc), path=path, relative=relative)
+        reason = strip_absolute_path(str(exc.strerror or exc), path=path, replacement=relative)
         return _failed(path, relative, f"ファイルを読み込めません: {reason}")
 
     return parse_source(source, path=path, relative=relative)
@@ -128,24 +129,6 @@ def parse_files(files: Sequence[DiscoveredFile]) -> list[ParsedModule]:
         解析結果のリスト。失敗したファイルも含まれます。
     """
     return [parse_file(f.path, f.relative) for f in files]
-
-
-def _strip_absolute_path(message: str, *, path: Path, relative: str) -> str:
-    r"""例外メッセージに含まれる絶対パスを相対パスに置き換えます。
-
-    `parse_error` は analysis.json に出力されるため、環境依存の文字列を残すと
-    実行環境ごとに差分が出てゴールデンテストが成立しない。
-    標準ライブラリは `repr()` 形式（Windows では `\\` が二重）でパスを
-    埋め込むことがあるため、複数の表記を順に置換する。
-    """
-    forms: set[str] = set()
-    for candidate in {str(path), str(path.resolve())}:
-        forms.add(candidate)
-        forms.add(repr(candidate))
-        forms.add(candidate.replace("\\", "\\\\"))
-    for form in sorted(forms, key=len, reverse=True):
-        message = message.replace(form, relative)
-    return message
 
 
 def _failed(path: Path, relative: str, reason: str) -> ParsedModule:
