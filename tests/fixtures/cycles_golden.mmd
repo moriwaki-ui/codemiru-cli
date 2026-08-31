@@ -1,0 +1,13 @@
+graph LR
+  %% CodeMiru が生成した循環依存図です。
+  %% 表示している経路は代表例です。同じ循環に別の経路も存在しえます。
+  subgraph c0["循環 1（3 モジュール）"]
+    c0n0["app.main"]
+    c0n1["app.models"]
+    c0n2["app.services"]
+    c0n0 --> c0n2
+    c0n2 --> c0n1
+    c0n1 --> c0n0
+  end
+  classDef cycle fill:#ffe0e0,stroke:#cc3333,stroke-width:2px;
+  class c0n0,c0n1,c0n2 cycle;

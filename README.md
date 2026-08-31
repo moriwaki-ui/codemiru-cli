@@ -3,7 +3,7 @@
 既存の Python コードベースを解析し、**保守の優先順位を人間が判断するための材料**を
 Markdown / JSON / Mermaid で出力するローカル CLI ツールです。
 
-> **v0.1 開発中** — 現在は C11（JSON 出力）まで完了しています。
+> **v0.1 開発中** — 現在は C12（Mermaid 出力）まで完了しています。
 > 解析結果を `analysis.json` として生成できますが、CLI からの実行はまだできません。
 > CLI から使えるのは `version` / `init-config` / `--help` のみで、解析機能は未実装です。
 
@@ -96,6 +96,32 @@ uv run codemiru init-config -o codemiru.yml
 | `files` | ファイルごとの測定結果と優先度の内訳 |
 | `cycles` | 循環依存（メンバ、対応ファイル、代表経路） |
 | `backlog` | 保守改善バックログ（C14 で実装予定） |
+
+### deps.mmd / cycles.mmd
+
+Mermaid の図です。入力は `analysis.json` だけなので、解析をやり直さずに再生成できます。
+
+| ファイル | 内容 |
+| --- | --- |
+| `deps.mmd` | 内部モジュール間の依存関係図。循環に含まれるノードは赤で強調します |
+| `cycles.mmd` | 循環依存だけを抜き出した図。循環ごとにサブグラフを作ります |
+
+**描くのは内部 import だけ**です。外部・未解決の import は図に含めず、レポート本文で
+件数として扱います。
+
+**ノード数の上限を超えたら省略しますが、省略したことは必ず図の中に書きます。**
+数百のモジュールを 1 枚に描いても読めないため、結合度（fan-in + fan-out）の高い順に
+`output.mermaid_max_nodes` 件（既定 40）まで絞ります。このとき図の中に
+
+```
+omitted["省略: モジュール 6 件 / 依存 0 本<br/>（表示上限 40 件）"]
+```
+
+というノードを置きます。黙って一部だけを見せると「これが全体だ」と誤解させて
+しまうためです。
+
+循環依存が 1 つも無い場合も空ファイルにはせず、「循環依存は検出されませんでした」
+と明示したノードを出します（生成に失敗したのか循環が無いのか区別できるようにするため）。
 
 ### 出力の決定性
 
@@ -347,6 +373,7 @@ SCC とは「その中のどのモジュールからどのモジュールへも�
 | 集計期間の上限 | `since_days` が Unix 紀元（1970-01-01）より前を指すと、git が期間を解釈できず結果が空になります。現実的な値では問題ありません |
 | 出力の決定性 | 変更頻度は git 履歴と実行日時に依存するため、出力は日々変わります。完全に決定的な出力が必要な場合は `git.enabled: false` にしてください |
 | 隠しディレクトリ | `.config/` のような名前でパッケージを置いている場合は解析されません |
+| 図の省略 | ノード数が上限を超えると一部のみ表示されます。省略件数は図中に明記します |
 | 循環経路の表示 | 表示する経路は代表例の 1 つです。同じ強連結成分には別の経路も存在しえます |
 | リンクの循環 | ディレクトリのシンボリックリンクが循環していると探索が終わりません（Python 3.12 の `glob` はリンクを辿ります） |
 | 非 Python | v0.1 では JavaScript / HTML / CSS / SQL の構造解析は行いません |
@@ -430,6 +457,7 @@ codemiru-cli/
 │       │   └── pipeline.py     各解析器をつなぐパイプライン
 │       ├── report/             JSON / Markdown / Mermaid 出力
 │       │   ├── json_report.py  analysis.json の生成
+│       │   ├── mermaid_report.py  deps.mmd / cycles.mmd の生成
 │       │   └── templates/      Jinja2 テンプレート
 │       └── util/
 │           ├── paths.py        相対パス正規化（出力の決定性）
@@ -437,13 +465,16 @@ codemiru-cli/
 └── tests/
     ├── fixtures/
     │   ├── sample_project/     テスト用サンプル（循環・構文エラーを含む）
-    │   └── analysis_golden.json  出力を固定するゴールデン
+    │   ├── analysis_golden.json  出力を固定するゴールデン
+    │   ├── deps_golden.mmd     依存関係図のゴールデン
+    │   └── cycles_golden.mmd   循環依存図のゴールデン
     ├── test_cli.py             CLI の振る舞いのテスト
     ├── test_churn.py           変更頻度収集のテスト
     ├── test_config.py          設定ローダのテスト
     ├── test_discover.py        ファイル探索のテスト
     ├── test_graph.py           依存グラフ・循環検出のテスト
     ├── test_imports.py         import 解決のテスト
+    ├── test_mermaid_report.py  Mermaid 図生成のテスト
     ├── test_metrics.py         メトリクス算出のテスト
     ├── test_models.py          データモデルのテスト
     ├── test_json_report.py     analysis.json 生成のテスト

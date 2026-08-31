@@ -1,0 +1,18 @@
+graph LR
+  %% CodeMiru が生成した依存関係図です。
+  %% 内部モジュール間の import のみを描いています（外部・未解決は含みません）。
+  n0["app<br/>3 loc"]
+  n1["app.broken<br/>5 loc"]
+  n2["app.dynamic<br/>8 loc"]
+  n3["app.heavy<br/>37 loc"]
+  n4["app.main<br/>12 loc"]
+  n5["app.models<br/>19 loc"]
+  n6["app.services<br/>17 loc"]
+  n7["app.util<br/>6 loc"]
+  n8["test_main<br/>7 loc"]
+  n4 --> n6
+  n5 --> n4
+  n6 --> n5
+  n8 --> n4
+  classDef cycle fill:#ffe0e0,stroke:#cc3333,stroke-width:2px;
+  class n4,n5,n6 cycle;

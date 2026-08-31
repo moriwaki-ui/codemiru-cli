@@ -166,6 +166,7 @@ def _build_settings(context: AnalysisContext) -> SettingsSummary:
             "coupling": weights.coupling,
         },
         top_n=config.priority.top_n,
+        mermaid_max_nodes=config.output.mermaid_max_nodes,
     )
 
 
@@ -195,6 +196,7 @@ def _build_file_entry(relative: str, context: AnalysisContext) -> FileEntry:
         fan_in=context.graph.fan_in(module),
         fan_out=context.graph.fan_out(module),
         in_cycle=context.graph.in_cycle(module),
+        depends_on=list(context.graph.edges.get(module, ())),
         churn=context.churn.for_file(relative),
         test_refs=context.tests.for_file(relative),
         imports=ImportSummary(

@@ -155,6 +155,7 @@ class SettingsSummary(_StrictModel):
     since_days: int
     weights: dict[str, float]
     top_n: int
+    mermaid_max_nodes: int
 
 
 class TargetSummary(_StrictModel):
@@ -252,7 +253,13 @@ class PriorityEntry(_StrictModel):
 
 
 class FileEntry(_StrictModel):
-    """1 つの Python ファイルについての測定結果。"""
+    """1 つの Python ファイルについての測定結果。
+
+    Attributes:
+        depends_on: 依存している内部モジュール名（昇順）。
+            依存関係図を analysis.json だけから再生成できるようにするため、
+            本数（fan_out）だけでなく依存先そのものを保持します。
+    """
 
     path: str
     module: str
@@ -271,6 +278,7 @@ class FileEntry(_StrictModel):
     fan_in: int
     fan_out: int
     in_cycle: bool
+    depends_on: list[str] = Field(default_factory=list)
     churn: ChurnInfo = Field(default_factory=ChurnInfo)
     test_refs: TestRefs = Field(default_factory=TestRefs)
     imports: ImportSummary

@@ -37,7 +37,8 @@
       "test_gap": 1.5,
       "coupling": 1.0
     },
-    "top_n": 30
+    "top_n": 30,
+    "mermaid_max_nodes": 40
   },
   "limitations": [
     "テスト対応は import と命名からの推定であり、実行カバレッジではありません。",
@@ -66,6 +67,7 @@
       "fan_in": 0,
       "fan_out": 0,
       "in_cycle": false,
+      "depends_on": [],
       "churn": {
         "commits": null,
         "changed_lines": null,
@@ -182,6 +184,7 @@
       "fan_in": 0,
       "fan_out": 0,
       "in_cycle": false,
+      "depends_on": [],
       "churn": {
         "commits": null,
         "changed_lines": null,
@@ -299,6 +302,7 @@
       "fan_in": 0,
       "fan_out": 0,
       "in_cycle": false,
+      "depends_on": [],
       "churn": {
         "commits": null,
         "changed_lines": null,
@@ -428,6 +432,7 @@
       "fan_in": 0,
       "fan_out": 0,
       "in_cycle": false,
+      "depends_on": [],
       "churn": {
         "commits": null,
         "changed_lines": null,
@@ -565,6 +570,9 @@
       "fan_in": 2,
       "fan_out": 1,
       "in_cycle": true,
+      "depends_on": [
+        "app.services"
+      ],
       "churn": {
         "commits": null,
         "changed_lines": null,
@@ -692,6 +700,9 @@
       "fan_in": 1,
       "fan_out": 1,
       "in_cycle": true,
+      "depends_on": [
+        "app.main"
+      ],
       "churn": {
         "commits": null,
         "changed_lines": null,
@@ -849,6 +860,9 @@
       "fan_in": 1,
       "fan_out": 1,
       "in_cycle": true,
+      "depends_on": [
+        "app.models"
+      ],
       "churn": {
         "commits": null,
         "changed_lines": null,
@@ -986,6 +1000,7 @@
       "fan_in": 0,
       "fan_out": 0,
       "in_cycle": false,
+      "depends_on": [],
       "churn": {
         "commits": null,
         "changed_lines": null,
@@ -1113,6 +1128,9 @@
       "fan_in": 0,
       "fan_out": 1,
       "in_cycle": false,
+      "depends_on": [
+        "app.main"
+      ],
       "churn": {
         "commits": null,
         "changed_lines": null,

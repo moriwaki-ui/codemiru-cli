@@ -54,6 +54,7 @@ def make_file_entry() -> FileEntry:
         fan_in=12,
         fan_out=31,
         in_cycle=True,
+        depends_on=["services", "util"],
         imports=ImportSummary(internal=8, external=12, unresolved=1),
         priority=make_priority(),
     )
@@ -79,6 +80,7 @@ def make_result() -> AnalysisResult:
             since_days=180,
             weights={"size": 1.0},
             top_n=30,
+            mermaid_max_nodes=40,
         ),
         files=[make_file_entry()],
         cycles=[
@@ -130,3 +132,8 @@ def test_priority_contributions_are_kept() -> None:
 
 def test_import_summary_defaults_to_no_dynamic_imports() -> None:
     assert make_file_entry().imports.dynamic_import_lines == []
+
+
+def test_depends_on_is_kept() -> None:
+    """依存関係図を JSON だけから再生成できるよう、依存先そのものを持つ。"""
+    assert make_file_entry().depends_on == ["services", "util"]
