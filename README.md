@@ -3,7 +3,7 @@
 既存の Python コードベースを解析し、**保守の優先順位を人間が判断するための材料**を
 Markdown / JSON / Mermaid で出力するローカル CLI ツールです。
 
-> **v0.1 開発中** — 現在は C04（ファイル探索）まで完了しています。
+> **v0.1 開発中** — 現在は C05（AST 解析・メトリクス）まで完了しています。
 > CLI から使えるのは `version` / `init-config` / `--help` のみで、解析機能は未実装です。
 
 ## これは何をするツールか
@@ -118,6 +118,54 @@ uv run codemiru init-config -o codemiru.yml
 - 解析ルートの外を指すシンボリックリンク・ジャンクションは対象から外し、
   その事実を別途記録します。
 
+## 指標の定義
+
+レポートに出る数値の計算方法です。外部ライブラリを使わず `ast` から算出しており、
+この定義は `codemiru.analyze.metrics.COMPLEXITY_DESCRIPTION` と同じ内容です。
+
+### 循環的複雑度
+
+循環的複雑度（McCabe）は 1 から始め、
+以下の分岐要素を 1 つにつき 1 加算します。
+
+- if 文 / 三項演算子（elif は入れ子の if として数えます）
+- for 文 / while 文（async for を含む）
+- except 節（1 つにつき 1）
+- assert 文
+- and / or（項が n 個なら n-1）
+- 内包表記の for（1 つにつき 1）と if（1 つにつき 1）
+- match 文の case（1 つにつき 1）
+
+with 文、try の else / finally、関数定義そのものは分岐ではないため数えません。
+ネストした関数・クラスの複雑度は、その定義自身の値として別に数え、
+外側の定義には合算しません。
+
+### 行数（LOC）の内訳
+
+`loc = blank_loc + comment_loc + docstring_loc + code_loc` が常に成り立ちます。
+
+| 区分 | 定義 |
+| --- | --- |
+| `blank_loc` | 空白のみの行 |
+| `comment_loc` | 行全体がコメント（先頭が `#`）の行。行末コメントは含みません |
+| `docstring_loc` | docstring が占める行。内部の空行は `blank_loc` に数えます |
+| `code_loc` | 上記以外の行 |
+
+構文エラーで AST が得られない場合、docstring を判別できないため
+`docstring_loc` は 0 になり、その分は `code_loc` に含まれます。
+
+### ネスト深さ
+
+関数・メソッドの本体直下を 0 とし、`if` / `for` / `while` / `with` / `try` /
+`match` の内部に入るごとに 1 段深くなります。ネストした関数・クラスの内部は
+別の定義として数えるため、外側には含めません。
+
+### 引数の数
+
+位置専用・位置・キーワード専用の各引数に `*args` と `**kwargs` を加えた数です。
+メソッドの第 1 引数が `self` または `cls` の場合は除きます
+（呼び出す側から見た引数の数を表すため）。
+
 ## 既知の限界
 
 本ツールは静的解析のみを行うため、以下は原理的に判定できません。
@@ -193,7 +241,9 @@ codemiru-cli/
 │       ├── models.py           Pydantic データモデル（設定・解析結果）
 │       ├── collect/            対象の収集
 │       │   └── discover.py     対象ファイル探索・除外
-│       ├── analyze/            AST 解析・メトリクス・依存グラフ・優先度算出
+│       ├── analyze/            静的解析
+│       │   ├── parse.py        ソース読み込みと AST 解析（構文エラー耐性）
+│       │   └── metrics.py      LOC・複雑度・ネスト・引数数
 │       ├── report/             JSON / Markdown / Mermaid 出力
 │       │   └── templates/      Jinja2 テンプレート
 │       └── util/
@@ -204,7 +254,9 @@ codemiru-cli/
     ├── test_cli.py             CLI の振る舞いのテスト
     ├── test_config.py          設定ローダのテスト
     ├── test_discover.py        ファイル探索のテスト
+    ├── test_metrics.py         メトリクス算出のテスト
     ├── test_models.py          データモデルのテスト
+    ├── test_parse.py           AST 解析のテスト
     ├── test_package.py         スモークテスト
     ├── test_paths.py           パス正規化のテスト
     └── test_textio.py          テキスト入出力のテスト
