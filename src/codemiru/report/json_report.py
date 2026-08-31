@@ -27,6 +27,7 @@ from codemiru.models import (
     TargetSummary,
     ToolInfo,
 )
+from codemiru.report.backlog import build_backlog
 from codemiru.util.textio import write_text
 
 # 小数の丸め桁数。環境差による末尾のゆらぎを避け、読みやすくするため。
@@ -59,7 +60,7 @@ def build_analysis(
         limitations=build_limitations(context),
         files=files,
         cycles=_build_cycles(context),
-        backlog=[],
+        backlog=build_backlog(files, top_n=context.config.priority.top_n),
     )
 
 

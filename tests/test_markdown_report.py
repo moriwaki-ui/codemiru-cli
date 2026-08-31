@@ -342,7 +342,9 @@ def test_untested_absence_is_stated() -> None:
 
 
 def test_backlog_absence_is_stated() -> None:
-    assert "改善バックログを生成していません" in build_markdown(fixture_result())
+    """目立つファイルが無ければ、その旨を書く（空欄にしない）。"""
+    text = build_markdown(make_result([make_entry("a.py")]))
+    assert "バックログは生成していません" in text
 
 
 def test_backlog_is_rendered_when_present() -> None:
@@ -356,7 +358,17 @@ def test_backlog_is_rendered_when_present() -> None:
         reason="理由です。",
     )
     text = build_markdown(make_result([make_entry("app.py")], backlog=[item]))
-    assert "| B-001 | P1 | `app.py` | 責務の分割 | mixed |" in text
+    assert "| B-001 | P1 | 90.0 | 責務の分割 |" in text
+    assert "#### B-001（P1）責務の分割" in text
+    assert "理由です。" in text
+
+
+def test_fixture_backlog_is_rendered() -> None:
+    """実際の解析結果ではバックログが本文に出る。"""
+    text = build_markdown(fixture_result())
+    assert "| ID | 優先度 | スコア | 内容 |" in text
+    assert "#### B-001（P1）" in text
+    assert "絶対的な危険度ではありません" in text
 
 
 # --- 理由文（explain） ----------------------------------------------------

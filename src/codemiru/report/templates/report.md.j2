@@ -146,13 +146,31 @@
 ## 7. 保守改善バックログ
 
 {% if result.backlog %}
-| ID | 優先度 | 対象 | 内容 | 確度 |
-| --- | --- | --- | --- | --- |
+検討の候補です。**P1/P2/P3 はこのバックログ内での順序であり、絶対的な危険度では
+ありません。** 何をするかを決めるのは人です。
+
+| ID | 優先度 | スコア | 内容 |
+| --- | --- | ---: | --- |
 {% for item in result.backlog %}
-| {{ item.id }} | {{ item.priority }} | `{{ item.target }}` | {{ item.title }} | {{ item.confidence.value }} |
+| {{ item.id }} | {{ item.priority }} | {{ "%.1f" | format(item.score) }} | {{ item.title }} |
+{% endfor %}
+
+{% for item in result.backlog %}
+#### {{ item.id }}（{{ item.priority }}）{{ item.title }}
+
+{{ item.reason }}
+
+根拠: {{ item.evidence | join(" / ") }}
+
+要確認:
+
+{% for note in item.needs_verification %}
+- {{ note }}
+{% endfor %}
+
 {% endfor %}
 {% else %}
-この解析では改善バックログを生成していません。
+どの観点も平均以上のファイルが無かったため、バックログは生成していません。
 {% endif %}
 
 ## 付録 A. 複雑度の定義
