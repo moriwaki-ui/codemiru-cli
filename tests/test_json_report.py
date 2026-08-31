@@ -270,3 +270,21 @@ def test_limitations_are_minimal_for_a_clean_project(tmp_path: Path) -> None:
     items = build_limitations(build_context(tmp_path))
     assert not any("exclude" in item for item in items)
     assert not any("動的 import" in item for item in items)
+
+
+def test_load_analysis_rejects_non_utf8(tmp_path: Path) -> None:
+    """PowerShell の `>` は UTF-16 で書き込むため、その誤りを明示的に案内する。"""
+    from codemiru.report.json_report import AnalysisLoadError, load_analysis
+
+    target = tmp_path / "analysis.json"
+    target.write_bytes('{"schema_version": "0.1"}'.encode("utf-16"))
+    with pytest.raises(AnalysisLoadError, match="UTF-8"):
+        load_analysis(target)
+
+
+def test_load_analysis_round_trips_the_fixture(tmp_path: Path) -> None:
+    from codemiru.report.json_report import load_analysis
+
+    target = tmp_path / "analysis.json"
+    write_analysis(build_fixture_result(), target)
+    assert load_analysis(target) == build_fixture_result()

@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from codemiru import __version__
 from codemiru.analyze.metrics import DefinitionMetrics
 from codemiru.analyze.pipeline import AnalysisContext
@@ -87,6 +89,67 @@ def dumps_analysis(result: AnalysisResult) -> str:
     """
     payload = result.model_dump(mode="json")
     return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=False) + "\n"
+
+
+class AnalysisLoadError(Exception):
+    """analysis.json の読み込みに失敗したことを表す例外。"""
+
+
+def load_analysis(path: Path) -> AnalysisResult:
+    """analysis.json を読み込みます。
+
+    レポートの再生成に使います。スキーマに合わない場合は、どのキーが
+    不正なのかを説明して失敗します（古い形式の JSON を黙って受け入れると、
+    欠けた情報のままレポートを作ってしまうため）。
+
+    Args:
+        path: 読み込む JSON のパス。
+
+    Returns:
+        検証済みの解析結果。
+
+    Raises:
+        AnalysisLoadError: ファイルが無い、JSON として壊れている、
+            またはスキーマに適合しない場合。
+    """
+    if not path.is_file():
+        msg = f"解析結果のファイルが見つかりません: {path}"
+        raise AnalysisLoadError(msg)
+
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        msg = f"解析結果は UTF-8 で保存されている必要があります: {path}"
+        raise AnalysisLoadError(msg) from exc
+    except OSError as exc:
+        msg = f"解析結果を読み込めません: {path} ({exc.strerror or exc})"
+        raise AnalysisLoadError(msg) from exc
+
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError as exc:
+        msg = f"解析結果の JSON が壊れています: {path} ({exc})"
+        raise AnalysisLoadError(msg) from exc
+
+    try:
+        return AnalysisResult.model_validate(payload)
+    except ValidationError as exc:
+        detail = _format_validation_error(exc)
+        msg = f"解析結果の形式が想定と異なります: {path}\n{detail}"
+        raise AnalysisLoadError(msg) from exc
+
+
+def _format_validation_error(exc: ValidationError) -> str:
+    """検証エラーを、キー名つきの読みやすい行に整形します。
+
+    NOTE: `config.py` にも同じ整形がある。設定と解析結果でメッセージの形を
+    揃えるためだが、3 箇所目が出たら共通化すること。
+    """
+    lines: list[str] = []
+    for error in exc.errors():
+        location = ".".join(str(part) for part in error["loc"]) or "(最上位)"
+        lines.append(f"  - {location}: {error['msg']}")
+    return "\n".join(lines)
 
 
 def analysis_schema() -> dict[str, Any]:
