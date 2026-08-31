@@ -1,0 +1,183 @@
+# CodeMiru 解析レポート
+
+| 項目 | 値 |
+| --- | --- |
+| 対象 | `{{ result.target.root }}` |
+| 生成日時 | {{ result.generated_at }} |
+| ツール | {{ result.tool.name }} {{ result.tool.version }} |
+
+## 1. 概要
+
+| 項目 | 値 |
+| --- | ---: |
+| Python ファイル数 | {{ result.target.python_files }} |
+| 総行数 | {{ result.target.total_loc }} |
+| テストとみなしたファイル | {{ result.target.test_files }} |
+| exclude で除外したファイル | {{ result.target.excluded_files }} |
+| 解析できなかったファイル | {{ result.target.parse_errors }} |
+| 循環依存 | {{ result.cycles | length }} |
+
+{% if failed %}
+### 解析できなかったファイル
+
+| ファイル | 理由 |
+| --- | --- |
+{% for entry in failed %}
+| `{{ entry.path }}` | {{ entry.parse_error }} |
+{% endfor %}
+
+これらのファイルの指標は測定できていません。
+
+{% endif %}
+## 2. この結果の読み方と限界
+
+**これは自動修正のためのレポートではありません。** 人が保守の優先順位を判断する
+ための材料です。数値は対象コードベース**内での相対順位**であり、絶対的な良し悪しや
+他のコードベースとの比較を表すものではありません。
+
+確度のラベルは次の意味です。
+
+| ラベル | 意味 |
+| --- | --- |
+| 確定 | ソースコードや git 履歴から直接測定した値 |
+| 推定 | 命名規約やディレクトリ構成から推論した値 |
+| 要確認 | 静的解析では判定できず、人の確認が必要 |
+
+この解析には次の限界があります。
+
+{% for item in result.limitations %}
+- {{ item }}
+{% endfor %}
+
+## 3. 全体構造
+
+ディレクトリごとの分布です。**レイヤの推定は行っていません**（静的解析では
+根拠を示せないため）。
+
+| ディレクトリ | ファイル数 | 行数 | うちテスト |
+| --- | ---: | ---: | ---: |
+{% for group in directories %}
+| `{{ group.name }}` | {{ group.files }} | {{ group.loc }} | {{ group.tests }} |
+{% endfor %}
+
+## 4. 依存関係
+
+内部モジュール間の import のみを描いています。外部・未解決の import は含みません。
+
+```mermaid
+{{ deps_diagram }}
+```
+
+### 循環依存
+
+{% if result.cycles %}
+{{ result.cycles | length }} 件の循環依存が見つかりました。表示している経路は**代表例**で、
+同じ循環に別の経路も存在しえます。
+
+{% for cycle in result.cycles %}
+#### 循環 {{ loop.index }}（{{ cycle.modules | length }} モジュール）
+
+`{{ cycle.path | join(" → ") }}`
+
+{% for path in cycle.files %}
+- `{{ path }}`
+{% endfor %}
+
+{% endfor %}
+{% else %}
+循環依存は検出されませんでした。
+
+{% endif %}
+## 5. 保守ホットスポット
+
+優先度の高い順に上位 {{ hotspots | length }} 件です。優先度は 5 つの観点の
+重み付き合計で、**寄与の合計は必ずスコアに一致します**（計算式は付録 C を参照）。
+
+| 順位 | ファイル | スコア | 主な理由 |
+| ---: | --- | ---: | --- |
+{% for item in hotspots %}
+| {{ loop.index }} | `{{ item.entry.path }}` | {{ "%.1f" | format(item.entry.priority.score) }} | {{ item.headline }} |
+{% endfor %}
+
+{% for item in hotspots %}
+### 5.{{ loop.index }} `{{ item.entry.path }}` — {{ "%.1f" | format(item.entry.priority.score) }} 点
+
+{{ item.reason }}
+
+| 観点 | 順位 | 重み | 寄与 |
+| --- | ---: | ---: | ---: |
+{% for aspect in item.entry.priority.aspects %}
+| {{ aspect_labels[aspect.aspect] }} | {{ "%.3f" | format(aspect.rank) if aspect.rank is not none else "—" }} | {{ aspect.weight }} | {{ "%.2f" | format(aspect.contribution) }} |
+{% endfor %}
+| **合計** | | | **{{ "%.2f" | format(item.entry.priority.score) }}** |
+
+{% for aspect in item.entry.priority.aspects if aspect.note %}
+- {{ aspect_labels[aspect.aspect] }}: {{ aspect.note }}
+{% endfor %}
+
+根拠: {{ item.evidence | join(" / ") }}
+
+要確認:
+
+{% for note in item.entry.priority.needs_verification %}
+- {{ note }}
+{% endfor %}
+
+{% endfor %}
+## 6. テスト不足の候補
+
+**これはカバレッジではありません。** import と命名から「参照しているテストが
+見つからない」ファイルを挙げているだけで、テストが無い証明にはなりません。
+
+{% if untested %}
+以下のファイルは、参照するテストが 1 件も見つかっていません（**要確認**）。
+統合テストや動的な呼び出しで検証されている可能性があります。
+優先度の高い順に並べています。
+
+| ファイル | 行数 | 優先度 | 主な理由 |
+| --- | ---: | ---: | --- |
+{% for item in untested %}
+| `{{ item.entry.path }}` | {{ item.entry.loc }} | {{ "%.1f" | format(item.entry.priority.score) }} | {{ item.headline }} |
+{% endfor %}
+{% else %}
+参照するテストが見つからないファイルはありませんでした。
+{% endif %}
+
+## 7. 保守改善バックログ
+
+{% if result.backlog %}
+| ID | 優先度 | 対象 | 内容 | 確度 |
+| --- | --- | --- | --- | --- |
+{% for item in result.backlog %}
+| {{ item.id }} | {{ item.priority }} | `{{ item.target }}` | {{ item.title }} | {{ item.confidence.value }} |
+{% endfor %}
+{% else %}
+この解析では改善バックログを生成していません。
+{% endif %}
+
+## 付録 A. 複雑度の定義
+
+{{ complexity_description }}
+
+## 付録 B. 循環依存の検出方法
+
+{{ tarjan_description }}
+
+## 付録 C. 優先度の算出方法
+
+{{ priority_description }}
+
+## 付録 D. この解析の設定
+
+同じ設定なら同じ結果になります。
+
+| 項目 | 値 |
+| --- | --- |
+| include | {{ result.settings.include | join(", ") }} |
+| exclude | {{ result.settings.exclude | join(", ") }} |
+| テストのパターン | {{ result.settings.test_patterns | join(", ") }} |
+| git 履歴の収集 | {{ "有効" if result.settings.git_enabled else "無効" }} |
+| 集計期間 | {{ result.settings.since_days }} 日 |
+| 表示件数 | {{ result.settings.top_n }} |
+| 図のノード上限 | {{ result.settings.mermaid_max_nodes }} |
+| 重み | {% for name, value in result.settings.weights.items() %}{{ name }}={{ value }}{{ ", " if not loop.last else "" }}{% endfor %} |

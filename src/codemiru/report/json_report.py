@@ -114,7 +114,8 @@ def build_limitations(context: AnalysisContext) -> list[str]:
         "優先度は対象コードベース内での相対順位です。別のコードベースとは比較できません。",
     ]
     if not context.churn.available:
-        items.append(f"変更頻度を取得できませんでした（{context.churn.reason}）。")
+        reason = context.churn.reason.rstrip("。")
+        items.append(f"変更頻度を取得できませんでした（{reason}）。")
     errors = sum(1 for measured in context.metrics.values() if measured.parse_error)
     if errors:
         items.append(f"{errors} 件のファイルを解析できませんでした（parse_error を参照）。")

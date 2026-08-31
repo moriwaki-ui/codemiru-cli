@@ -194,6 +194,9 @@ class TestRefs(_StrictModel):
     実行カバレッジではなく、import と命名からの推定である。
     """
 
+    # pytest がこのクラスをテストクラスとして収集しようとしないための指定。
+    __test__ = False
+
     count: int = 0
     confidence: Confidence = Confidence.ESTIMATED
 
