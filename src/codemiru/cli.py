@@ -4,9 +4,13 @@
 `pyproject.toml` の `[project.scripts]` からこの `app` が呼び出される。
 """
 
+from pathlib import Path
+from typing import Annotated
+
 import typer
 
 from codemiru import __version__
+from codemiru.config import config_template
 
 # NOTE: help の各段落は端末幅 80 桁に収まる長さにしている。
 # rich は日本語を全角幅で数えるため、長すぎると半角スペース位置で不自然に折り返される。
@@ -35,3 +39,35 @@ def main() -> None:
 def version() -> None:
     """CodeMiru のバージョンを表示します。"""
     typer.echo(f"codemiru {__version__}")
+
+
+@app.command(name="init-config")
+def init_config(
+    output: Annotated[
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            help="書き出し先のファイル。省略時は標準出力に表示します。",
+        ),
+    ] = None,
+    force: Annotated[
+        bool,
+        typer.Option("--force", help="--output の指定先が既に存在しても上書きします。"),
+    ] = False,
+) -> None:
+    """設定ファイル（codemiru.yml）の雛形を出力します。"""
+    template = config_template()
+
+    if output is None:
+        typer.echo(template)
+        return
+
+    if output.exists() and not force:
+        typer.echo(f"エラー: ファイルが既に存在します: {output}", err=True)
+        typer.echo("上書きする場合は --force を指定してください。", err=True)
+        raise typer.Exit(code=2)
+
+    # NOTE: Windows の既定エンコーディングに依存しないよう UTF-8 と LF を明示する。
+    output.write_text(template, encoding="utf-8", newline="\n")
+    typer.echo(f"設定ファイルの雛形を書き出しました: {output}")

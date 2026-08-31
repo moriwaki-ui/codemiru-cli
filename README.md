@@ -3,8 +3,8 @@
 既存の Python コードベースを解析し、**保守の優先順位を人間が判断するための材料**を
 Markdown / JSON / Mermaid で出力するローカル CLI ツールです。
 
-> **v0.1 開発中** — 現在は C02（CLI 骨格）まで完了しています。
-> 利用できるのは `codemiru version` と `--help` のみで、解析機能は未実装です。
+> **v0.1 開発中** — 現在は C03（設定ローダ）まで完了しています。
+> 利用できるのは `version` / `init-config` / `--help` のみで、解析機能は未実装です。
 
 ## これは何をするツールか
 
@@ -46,7 +46,7 @@ uv sync
 
 ## 使い方
 
-現時点で利用できるコマンドは次の 2 つです。
+現時点で利用できるコマンドは次の 3 つです。
 
 バージョン表示:
 
@@ -63,6 +63,48 @@ codemiru 0.1.0
 ```bash
 uv run codemiru --help
 ```
+
+設定ファイルの雛形を出力:
+
+```bash
+uv run codemiru init-config
+```
+
+ファイルに直接書き出す場合（PowerShell の `>` は UTF-16 で書き込むため、
+こちらを使ってください）:
+
+```bash
+uv run codemiru init-config -o codemiru.yml
+```
+
+## 設定ファイル
+
+設定は `codemiru.yml`（YAML）で行います。**設定ファイルが無くても既定値で動作します。**
+
+- 探索順: `--config` の指定 → カレントディレクトリの `codemiru.yml` → 既定値
+- `target.root` と `output.dir` の相対パスは、**設定ファイルが置かれたディレクトリ**を基準に解決されます
+- 未知のキーはエラーになります（`gti:` のような打ち間違いを黙って無視しないため）
+- 省略した項目は既定値が使われます
+
+| キー | 既定値 | 意味 |
+| --- | --- | --- |
+| `version` | `1` | 設定ファイルの形式バージョン（現在は `1` のみ） |
+| `target.root` | `"."` | 解析対象のルートディレクトリ |
+| `target.include` | `["**/*.py"]` | 解析対象に含めるパターン |
+| `target.exclude` | `.venv/**` ほか | 解析対象から除外するパターン |
+| `git.enabled` | `true` | 変更頻度を git から収集するか |
+| `git.since_days` | `180` | 変更頻度の集計期間（日） |
+| `tests.patterns` | `tests/**/*.py` ほか | テストとみなすファイルのパターン |
+| `priority.weights.size` | `1.0` | 規模（行数）の重み |
+| `priority.weights.complexity` | `1.5` | 複雑度の重み |
+| `priority.weights.churn` | `2.0` | 変更頻度の重み |
+| `priority.weights.test_gap` | `1.5` | テスト不足の重み |
+| `priority.weights.coupling` | `1.0` | 結合度の重み |
+| `priority.top_n` | `30` | ホットスポット・バックログの表示件数 |
+| `output.dir` | `"codemiru-out"` | 出力先ディレクトリ |
+| `output.mermaid_max_nodes` | `40` | Mermaid 図のノード数上限 |
+
+重みは全てを `0` にすることはできません（順位付けが無意味になるため）。
 
 ## 開発コマンド
 
@@ -121,6 +163,8 @@ codemiru-cli/
 │   └── codemiru/
 │       ├── __init__.py     バージョン定義
 │       ├── cli.py          Typer による CLI エントリポイント
+│       ├── config.py       設定 YAML の読み込み・既定値・検証
+│       ├── models.py       Pydantic データモデル（設定・解析結果）
 │       ├── collect/        対象ファイル探索・git 履歴収集
 │       ├── analyze/        AST 解析・メトリクス・依存グラフ・優先度算出
 │       ├── report/         JSON / Markdown / Mermaid 出力
@@ -129,6 +173,8 @@ codemiru-cli/
 └── tests/
     ├── fixtures/           テスト用サンプルプロジェクト
     ├── test_cli.py         CLI の振る舞いのテスト
+    ├── test_config.py      設定ローダのテスト
+    ├── test_models.py      データモデルのテスト
     └── test_package.py     スモークテスト
 ```
 
