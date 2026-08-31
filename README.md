@@ -3,7 +3,7 @@
 既存の Python コードベースを解析し、**保守の優先順位を人間が判断するための材料**を
 Markdown / JSON / Mermaid で出力するローカル CLI ツールです。
 
-> **v0.1 開発中** — 現在は C05（AST 解析・メトリクス）まで完了しています。
+> **v0.1 開発中** — 現在は C06（import 解決）まで完了しています。
 > CLI から使えるのは `version` / `init-config` / `--help` のみで、解析機能は未実装です。
 
 ## これは何をするツールか
@@ -166,6 +166,25 @@ with 文、try の else / finally、関数定義そのものは分岐ではな�
 メソッドの第 1 引数が `self` または `cls` の場合は除きます
 （呼び出す側から見た引数の数を表すため）。
 
+### import の分類
+
+import は 3 つに分類し、それぞれに確度を付けます。**実行環境の `sys.path` は
+参照しません**（CodeMiru 自身の仮想環境に依存すると、同じコードベースでも
+実行環境ごとに結果が変わってしまうため）。
+
+| 分類 | 条件 | 確度 |
+| --- | --- | --- |
+| `internal` | 解析対象のファイルに解決できた | 確定 |
+| `external` | トップレベル名が Python 標準ライブラリ | 確定 |
+| `external` | 内部のどのトップレベルパッケージにも属さない | 推定（外部パッケージ） |
+| `unresolved` | exclude で除外されている | 要確認 |
+| `unresolved` | 相対 import が解析ルートを超える | 要確認 |
+| `unresolved` | 内部パッケージ配下に見えるのに見つからない | 要確認 |
+
+モジュール名は、ディレクトリに `__init__.py` があるかどうかだけで決めます。
+`src/pkg/sub/mod.py` は、`src/pkg` と `src/pkg/sub` に `__init__.py` があり
+`src` に無ければ `pkg.sub.mod` になります。
+
 ## 既知の限界
 
 本ツールは静的解析のみを行うため、以下は原理的に判定できません。
@@ -173,7 +192,11 @@ with 文、try の else / finally、関数定義そのものは分岐ではな�
 
 | 項目 | 内容 |
 | --- | --- |
-| 動的な参照 | `importlib`、`getattr`、文字列からの参照は追跡できません |
+| 動的な参照 | `importlib`、`getattr`、文字列からの参照は追跡できません。`importlib.import_module` と `__import__` の呼び出しは件数と行番号のみ記録し、依存グラフには反映しません |
+| 条件付き import | 関数内・`try` 内の import も収集しますが、モジュール直下の import と区別しません |
+| 標準ライブラリ判定 | CodeMiru が動作する Python（3.12）の一覧に基づきます。解析対象が別バージョンを想定している場合はズレます |
+| 同名モジュール | `tests/test_x.py` と `other/test_x.py` はどちらも `test_x` になります。片方のみを採用し、残りを要確認として記録します |
+| パッケージ内の名前 | `from pkg import name` で `name` がサブモジュールでない場合、`__init__.py` 内の変数と区別できないためパッケージ自身への依存として扱います |
 | テスト対応 | import と命名からの**推定**であり、実行カバレッジではありません |
 | 変更頻度 | git 履歴の範囲に依存します。squash マージが多いと実態より低く出ます |
 | 隠しディレクトリ | `.config/` のような名前でパッケージを置いている場合は解析されません |
@@ -243,7 +266,8 @@ codemiru-cli/
 │       │   └── discover.py     対象ファイル探索・除外
 │       ├── analyze/            静的解析
 │       │   ├── parse.py        ソース読み込みと AST 解析（構文エラー耐性）
-│       │   └── metrics.py      LOC・複雑度・ネスト・引数数
+│       │   ├── metrics.py      LOC・複雑度・ネスト・引数数
+│       │   └── imports.py      import 解決（内部 / 外部 / 未解決）
 │       ├── report/             JSON / Markdown / Mermaid 出力
 │       │   └── templates/      Jinja2 テンプレート
 │       └── util/
@@ -254,6 +278,7 @@ codemiru-cli/
     ├── test_cli.py             CLI の振る舞いのテスト
     ├── test_config.py          設定ローダのテスト
     ├── test_discover.py        ファイル探索のテスト
+    ├── test_imports.py         import 解決のテスト
     ├── test_metrics.py         メトリクス算出のテスト
     ├── test_models.py          データモデルのテスト
     ├── test_parse.py           AST 解析のテスト
